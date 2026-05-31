@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIN CHARACTER METER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #000005;
+    --deep: #04000f;
+    --nebula: #0d0020;
+    --purple: #6d00cc;
+    --violet: #9b00ff;
+    --magenta: #e600ff;
+    --hot-pink: #ff00c8;
+    --cyan: #00f5ff;
+    --gold: #ffd700;
+    --white: #f0eeff;
+    --glass: rgba(120, 0, 255, 0.08);
+    --glass-border: rgba(180, 0, 255, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; min-height: 100%;
+    background: var(--void);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; width: 20px; height: 20px;
+    border: 2px solid var(--magenta);
+    border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.1s, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-dot {
+    position: fixed; width: 6px; height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+
+  /* CANVAS BACKGROUND */
+  #bgCanvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* PAGES */
+  .page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 20px;
+  }
+
+  #page1 { display: flex; }
+  #page2 { display: none; }
+
+  /* ===== PAGE 1 ===== */
+  .hero-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border: 1px solid var(--cyan);
+    border-radius: 2px;
+    margin-bottom: 30px;
+    animation: badgePulse 3s ease-in-out infinite;
+    opacity: 0.85;
+  }
+  @keyframes badgePulse {
+    0%,100%{box-shadow:0 0 10px var(--cyan);opacity:0.85}
+    50%{box-shadow:0 0 25px var(--cyan),0 0 50px rgba(0,245,255,0.3);opacity:1}
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(70px, 14vw, 180px);
+    line-height: 0.9;
+    text-align: center;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, #fff 0%, #e0b0ff 30%, var(--magenta) 60%, var(--violet) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(230, 0, 255, 0.6));
+    animation: titleFlicker 5s ease-in-out infinite;
+    margin-bottom: 8px;
+  }
+  @keyframes titleFlicker {
+    0%,100%{filter:drop-shadow(0 0 40px rgba(230,0,255,0.6))}
+    50%{filter:drop-shadow(0 0 80px rgba(230,0,255,0.9)) drop-shadow(0 0 120px rgba(155,0,255,0.4))}
+  }
+
+  .hero-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(12px, 2vw, 18px);
+    letter-spacing: 8px;
+    color: rgba(240,238,255,0.6);
+    text-align: center;
+    margin-bottom: 60px;
+    text-transform: uppercase;
+  }
+
+  /* FLOATING ORBS */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: orbFloat linear infinite;
+  }
+  .orb-1 {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle at 30% 30%, rgba(155,0,255,0.3), rgba(109,0,204,0.1), transparent 70%);
+    top: 5%; right: 5%;
+    animation-duration: 20s;
+    filter: blur(30px);
+  }
+  .orb-2 {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at 40% 40%, rgba(0,245,255,0.2), transparent 70%);
+    bottom: 15%; left: 5%;
+    animation-duration: 15s;
+    filter: blur(20px);
+  }
+  .orb-3 {
+    width: 150px; height: 150px;
+    background: radial-gradient(circle at 50% 50%, rgba(255,0,200,0.25), transparent 70%);
+    top: 40%; left: 8%;
+    animation-duration: 25s;
+    filter: blur(15px);
+  }
+  @keyframes orbFloat {
+    0%{transform:translateY(0) rotate(0deg)}
+    33%{transform:translateY(-30px) rotate(120deg)}
+    66%{transform:translateY(15px) rotate(240deg)}
+    100%{transform:translateY(0) rotate(360deg)}
+  }
+
+  /* FLOATING CRYSTALS */
+  .crystal {
+    position: absolute;
+    pointer-events: none;
+    animation: crystalFloat ease-in-out infinite;
+  }
+  .crystal svg { filter: drop-shadow(0 0 12px var(--magenta)); }
+  @keyframes crystalFloat {
+    0%,100%{transform:translateY(0) rotate(0deg) scale(1)}
+    50%{transform:translateY(-20px) rotate(15deg) scale(1.05)}
+  }
+
+  /* INPUT AREA */
+  .input-container {
+    width: 100%; max-width: 700px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 28px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 0 60px rgba(155,0,255,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .input-container::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--magenta), var(--cyan), transparent);
+    animation: scanLine 3s linear infinite;
+  }
+  @keyframes scanLine {
+    0%{opacity:0.3}50%{opacity:1}100%{opacity:0.3}
+  }
+
+  .input-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px; letter-spacing: 4px;
+    color: var(--cyan); margin-bottom: 14px;
+    display: block;
+  }
+
+  #storyInput {
+    width: 100%; min-height: 160px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(155,0,255,0.3);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px; line-height: 1.6;
+    padding: 16px;
+    resize: none; outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  #storyInput::placeholder { color: rgba(240,238,255,0.25); }
+  #storyInput:focus {
+    border-color: var(--magenta);
+    box-shadow: 0 0 20px rgba(230,0,255,0.2), inset 0 0 30px rgba(155,0,255,0.05);
+  }
+
+  .char-count {
+    text-align: right;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: rgba(240,238,255,0.3);
+    margin-top: 6px;
+  }
+
+  /* ANALYZE BUTTON */
+  .analyze-btn {
+    width: 100%; margin-top: 20px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--purple), var(--magenta));
+    border: none; border-radius: 10px;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 6px;
+    cursor: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s;
+    box-shadow: 0 0 30px rgba(230,0,255,0.4), 0 4px 30px rgba(0,0,0,0.5);
+  }
+  .analyze-btn::before {
+    content: '';
+    position: absolute; top: -50%; left: -60%;
+    width: 40%; height: 200%;
+    background: rgba(255,255,255,0.15);
+    transform: skewX(-20deg);
+    transition: left 0.5s;
+  }
+  .analyze-btn:hover::before { left: 120%; }
+  .analyze-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 60px rgba(230,0,255,0.7), 0 0 100px rgba(155,0,255,0.3), 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .analyze-btn:active { transform: scale(0.98); }
+
+  /* LOADING STATE */
+  #loadingMsg {
+    text-align: center;
+    margin-top: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px; letter-spacing: 2px;
+    color: var(--cyan);
+    min-height: 20px;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+
+  /* TRANSITION OVERLAY */
+  #transitionOverlay {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, var(--violet), var(--void));
+    z-index: 100;
+    opacity: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.3s;
+  }
+  #transitionOverlay.active { opacity: 1; pointer-events: all; }
+
+  .portal-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid;
+    animation: portalSpin linear infinite;
+  }
+  @keyframes portalSpin {
+    from{transform:rotate(0deg) scale(0)}
+    to{transform:rotate(360deg) scale(10)}
+  }
+
+  /* ===== PAGE 2 ===== */
+  .result-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.8;
+    animation: badgePulse2 2s ease-in-out infinite;
+  }
+  @keyframes badgePulse2 {
+    0%,100%{opacity:0.8}50%{opacity:1;text-shadow:0 0 20px var(--gold)}
+  }
+
+  .movie-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 12vw, 160px);
+    line-height: 0.85;
+    text-align: center;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 40%, var(--hot-pink) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 50px rgba(255,215,0,0.5));
+    animation: movieTitleGlow 3s ease-in-out infinite;
+    margin-bottom: 16px;
+  }
+  @keyframes movieTitleGlow {
+    0%,100%{filter:drop-shadow(0 0 50px rgba(255,215,0,0.5))}
+    50%{filter:drop-shadow(0 0 90px rgba(255,215,0,0.8)) drop-shadow(0 0 150px rgba(255,0,200,0.3))}
+  }
+
+  .now-playing {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px; letter-spacing: 5px;
+    color: rgba(255,255,255,0.5);
+    padding: 5px 18px; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 2px; margin-bottom: 50px;
+  }
+
+  /* MAIN SCORE CIRCLE */
+  .score-section {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 40px; align-items: center;
+    width: 100%; max-width: 800px;
+    margin-bottom: 40px;
+  }
+  @media(max-width:600px){
+    .score-section{grid-template-columns:1fr;justify-items:center;}
+  }
+
+  .circle-container {
+    position: relative; width: 220px; height: 220px;
+    flex-shrink: 0;
+  }
+  .circle-container svg { transform: rotate(-90deg); }
+  .circle-bg { fill: none; stroke: rgba(155,0,255,0.15); stroke-width: 12; }
+  .circle-progress {
+    fill: none; stroke-width: 12;
+    stroke: url(#circleGrad);
+    stroke-linecap: round;
+    stroke-dasharray: 628; stroke-dashoffset: 628;
+    transition: stroke-dashoffset 2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 0 8px var(--magenta));
+  }
+  .circle-inner {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .circle-percent {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; line-height: 1;
+    background: linear-gradient(135deg, var(--white), var(--magenta));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .circle-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 8px; letter-spacing: 3px;
+    color: rgba(240,238,255,0.5);
+    text-align: center; margin-top: 4px;
+  }
+  .circle-verdict {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; color: var(--gold);
+    letter-spacing: 1px; margin-top: 6px;
+    text-align: center;
+  }
+
+  /* SCORE CARDS */
+  .score-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; width: 100%;
+  }
+  .score-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px; padding: 16px 18px;
+    backdrop-filter: blur(15px);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+    position: relative; overflow: hidden;
+  }
+  .score-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(230,0,255,0.05), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .score-card:hover { transform: translateY(-3px); }
+  .score-card:hover::after { opacity: 1; }
+  .score-card:hover { box-shadow: 0 0 30px rgba(230,0,255,0.2); }
+
+  .card-top {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-icon { font-size: 22px; }
+  .card-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px; letter-spacing: 3px;
+    color: rgba(240,238,255,0.5);
+    text-transform: uppercase;
+  }
+  .card-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    background: linear-gradient(135deg, var(--white), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .card-score span {
+    font-size: 16px;
+    -webkit-text-fill-color: rgba(240,238,255,0.3);
+  }
+  .card-bar {
+    height: 3px; background: rgba(255,255,255,0.1);
+    border-radius: 2px; margin-top: 8px; overflow: hidden;
+  }
+  .card-bar-fill {
+    height: 100%; border-radius: 2px;
+    width: 0%; transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* GROUP CHAT */
+  .group-chat-section {
+    width: 100%; max-width: 800px;
+    margin-bottom: 30px;
+  }
+  .section-header {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px; letter-spacing: 5px;
+    color: var(--magenta); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-header::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--magenta), transparent);
+  }
+
+  .chat-container {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(155,0,255,0.25);
+    border-radius: 16px; padding: 20px;
+    backdrop-filter: blur(10px);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .chat-msg {
+    display: flex; align-items: flex-start; gap: 12px;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .chat-msg.visible { opacity: 1; transform: translateX(0); }
+  .chat-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--magenta));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+    box-shadow: 0 0 10px rgba(230,0,255,0.3);
+  }
+  .chat-bubble {
+    background: rgba(155,0,255,0.12);
+    border: 1px solid rgba(155,0,255,0.2);
+    border-radius: 0 12px 12px 12px;
+    padding: 10px 14px;
+    font-size: 15px; line-height: 1.4;
+    color: rgba(240,238,255,0.9);
+    max-width: calc(100% - 50px);
+  }
+
+  /* BUTTONS */
+  .action-btns {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; width: 100%; max-width: 800px;
+  }
+  @media(max-width:500px){.action-btns{grid-template-columns:1fr}}
+
+  .btn-primary, .btn-secondary {
+    padding: 18px; border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 3px;
+    cursor: none; border: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--purple), var(--hot-pink));
+    color: white;
+    box-shadow: 0 0 30px rgba(230,0,255,0.3);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(230,0,255,0.6), 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .btn-secondary {
+    background: var(--glass);
+    color: var(--white);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px);
+  }
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(155,0,255,0.3);
+    border-color: var(--violet);
+  }
+
+  /* RESULT SCROLL */
+  #page2 .page {
+    padding-top: 60px; padding-bottom: 60px;
+    gap: 10px;
+  }
+
+  /* PARTICLES */
+  .particle {
+    position: fixed; pointer-events: none;
+    border-radius: 50%; z-index: 0;
+    animation: particleDrift linear infinite;
+  }
+  @keyframes particleDrift {
+    0%{transform:translateY(100vh) rotate(0deg);opacity:0}
+    10%{opacity:1}
+    90%{opacity:1}
+    100%{transform:translateY(-100px) rotate(720deg);opacity:0}
+  }
+
+  /* SCANLINE effect */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 2;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 2px);
+    pointer-events: none;
+  }
+
+  .ai-summary {
+    width: 100%; max-width: 800px;
+    background: rgba(0, 245, 255, 0.04);
+    border: 1px solid rgba(0, 245, 255, 0.2);
+    border-radius: 12px; padding: 18px 22px;
+    margin-bottom: 30px;
+    font-size: 15px; line-height: 1.7;
+    color: rgba(240,238,255,0.7);
+    font-style: italic;
+    position: relative;
+  }
+  .ai-summary::before {
+    content: '"';
+    position: absolute; top: -10px; left: 16px;
+    font-size: 60px; color: var(--cyan); opacity: 0.3;
+    font-family: Georgia, serif; line-height: 1;
+  }
+
+  /* PAGE 2 entry animation */
+  .reveal-item {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .reveal-item.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- BG CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- TRANSITION OVERLAY -->
+<div id="transitionOverlay">
+  <div class="portal-ring" style="width:100px;height:100px;border-color:var(--magenta);animation-duration:1.5s;"></div>
+  <div class="portal-ring" style="width:200px;height:200px;border-color:var(--violet);animation-duration:2s;animation-delay:0.2s;"></div>
+  <div class="portal-ring" style="width:300px;height:300px;border-color:var(--cyan);animation-duration:2.5s;animation-delay:0.4s;"></div>
+</div>
+
+<!-- ===== PAGE 1 ===== -->
+<div id="page1" class="page">
+
+  <!-- FLOATING ORBS -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- CRYSTALS -->
+  <div class="crystal" style="top:15%;left:8%;animation-duration:6s;">
+    <svg width="40" height="80" viewBox="0 0 40 80"><polygon points="20,0 38,30 30,80 10,80 2,30" fill="rgba(155,0,255,0.5)" stroke="var(--magenta)" stroke-width="1"/></svg>
+  </div>
+  <div class="crystal" style="top:20%;right:10%;animation-duration:8s;animation-delay:-3s;">
+    <svg width="30" height="60" viewBox="0 0 30 60"><polygon points="15,0 28,22 22,60 8,60 2,22" fill="rgba(0,245,255,0.4)" stroke="var(--cyan)" stroke-width="1"/></svg>
+  </div>
+  <div class="crystal" style="bottom:20%;right:6%;animation-duration:7s;animation-delay:-1s;">
+    <svg width="25" height="50" viewBox="0 0 25 50"><polygon points="12,0 23,18 18,50 7,50 2,18" fill="rgba(255,0,200,0.45)" stroke="var(--hot-pink)" stroke-width="1"/></svg>
+  </div>
+  <div class="crystal" style="bottom:30%;left:5%;animation-duration:9s;animation-delay:-4s;">
+    <svg width="20" height="40" viewBox="0 0 20 40"><polygon points="10,0 18,15 14,40 6,40 2,15" fill="rgba(255,215,0,0.35)" stroke="var(--gold)" stroke-width="1"/></svg>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero-badge">CLASSIFIED · CINEMATIC AI · v2.0</div>
+  <h1 class="hero-title">MAIN<br>CHARACTER<br>METER</h1>
+  <p class="hero-sub">How cinematic was your day?</p>
+
+  <!-- INPUT -->
+  <div class="input-container">
+    <label class="input-label" for="storyInput">▸ TELL US THE LORE...</label>
+    <textarea id="storyInput" maxlength="1000" placeholder="What happened today? Missed a bus? Got one smile from your crush? Failed spectacularly? Spill everything..."></textarea>
+    <div class="char-count"><span id="charCount">0</span> / 1000</div>
+    <button class="analyze-btn" id="analyzeBtn">⚡ ANALYZE MY CHAOS ⚡</button>
+    <div id="loadingMsg">—</div>
+  </div>
+
+</div>
+
+<!-- ===== PAGE 2 ===== -->
+<div id="page2" class="page" style="flex-direction:column;align-items:center;padding:60px 20px;">
+
+  <div class="orb orb-1" style="opacity:0.5"></div>
+  <div class="orb orb-2" style="opacity:0.5"></div>
+
+  <!-- SVG GRADIENT DEF -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="circleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="var(--violet)"/>
+        <stop offset="100%" stop-color="var(--hot-pink)"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="result-badge reveal-item" id="resultBadge">AND THE MOVIE IS...</div>
+  <h2 class="movie-title reveal-item" id="movieTitle">OPERATION DELULU</h2>
+  <div class="now-playing reveal-item">◀ NOW PLAYING ▶</div>
+
+  <!-- SCORE SECTION -->
+  <div class="score-section reveal-item" id="scoreSection">
+    <!-- Circle -->
+    <div class="circle-container">
+      <svg viewBox="0 0 220 220" width="220" height="220">
+        <circle class="circle-bg" cx="110" cy="110" r="100"/>
+        <circle class="circle-progress" id="circleProgress" cx="110" cy="110" r="100"/>
+      </svg>
+      <div class="circle-inner">
+        <div class="circle-percent"><span id="mainScoreNum">0</span>%</div>
+        <div class="circle-label">MAIN CHARACTER<br>ENERGY</div>
+        <div class="circle-verdict" id="circleVerdict">ABSOLUTE CINEMA</div>
+      </div>
+    </div>
+
+    <!-- Score Cards -->
+    <div class="score-cards">
+      <div class="score-card">
+        <div class="card-top"><span class="card-icon">🎭</span><span class="card-name">Drama</span></div>
+        <div class="card-score"><span id="dramaScore">8</span><span>/10</span></div>
+        <div class="card-bar"><div class="card-bar-fill" id="dramaBar" style="background:linear-gradient(90deg,var(--magenta),var(--hot-pink))"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="card-top"><span class="card-icon">😂</span><span class="card-name">Comedy</span></div>
+        <div class="card-score"><span id="comedyScore">6</span><span>/10</span></div>
+        <div class="card-bar"><div class="card-bar-fill" id="comedyBar" style="background:linear-gradient(90deg,var(--gold),#ff8800)"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="card-top"><span class="card-icon">🚀</span><span class="card-name">Adventure</span></div>
+        <div class="card-score"><span id="adventureScore">7</span><span>/10</span></div>
+        <div class="card-bar"><div class="card-bar-fill" id="adventureBar" style="background:linear-gradient(90deg,var(--cyan),var(--violet))"></div></div>
+      </div>
+      <div class="score-card">
+        <div class="card-top"><span class="card-icon">🌱</span><span class="card-name">Growth</span></div>
+        <div class="card-score"><span id="growthScore">5</span><span>/10</span></div>
+        <div class="card-bar"><div class="card-bar-fill" id="growthBar" style="background:linear-gradient(90deg,#00ff88,var(--cyan))"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Summary -->
+  <div class="ai-summary reveal-item" id="aiSummary">
+    Today's episode featured <strong>unexpected plot twists</strong>, questionable decision-making, and one moment of pure unhinged chaos that the writers clearly did not plan. Critics are divided. The audience is not.
+  </div>
+
+  <!-- GROUP CHAT -->
+  <div class="group-chat-section reveal-item" id="groupChat">
+    <div class="section-header">GROUP CHAT REACTIONS</div>
+    <div class="chat-container" id="chatContainer">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-btns reveal-item" id="actionBtns">
+    <button class="btn-primary" id="downloadBtn">📸 DOWNLOAD & SHARE</button>
+    <button class="btn-secondary" id="anotherBtn">🔄 ANOTHER LORE DROP</button>
+  </div>
+
+</div>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const cursorDot = document.getElementById('cursorDot');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursorDot.style.left=mx+'px';
+  cursorDot.style.top=my+'px';
+});
+function animCursor(){
+  cx+=(mx-cx)*0.12; cy+=(my-cy)*0.12;
+  cursor.style.left=(cx-10)+'px';
+  cursor.style.top=(cy-10)+'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+// ===== BG CANVAS =====
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W,H,stars=[],nebula=[];
+function resize(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+}
+resize();
+window.addEventListener('resize',resize);
+
+// Stars
+for(let i=0;i<200;i++){
+  stars.push({
+    x:Math.random()*2000, y:Math.random()*2000,
+    r:Math.random()*1.5+0.3,
+    speed:Math.random()*0.3+0.05,
+    alpha:Math.random()
+  });
+}
+// Nebula clouds
+for(let i=0;i<8;i++){
+  nebula.push({
+    x:Math.random()*2000, y:Math.random()*2000,
+    r:Math.random()*300+100,
+    hue: Math.random()<0.5?280:200,
+    alpha:Math.random()*0.12+0.04,
+    speed:Math.random()*0.2+0.05,
+    dir:Math.random()*Math.PI*2
+  });
+}
+
+let mouseX=W/2,mouseY=H/2;
+document.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});
+
+let t=0;
+function drawBG(){
+  ctx.clearRect(0,0,W,H);
+  // bg gradient
+  const grd=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.8);
+  grd.addColorStop(0,'#0d0020');
+  grd.addColorStop(0.5,'#04000f');
+  grd.addColorStop(1,'#000005');
+  ctx.fillStyle=grd;
+  ctx.fillRect(0,0,W,H);
+
+  // parallax offset
+  const px=(mouseX-W/2)*0.02;
+  const py=(mouseY-H/2)*0.02;
+
+  // nebula
+  for(let n of nebula){
+    n.x+=Math.cos(n.dir)*n.speed;
+    n.y+=Math.sin(n.dir)*n.speed;
+    if(n.x>W+400)n.x=-400;
+    if(n.y>H+400)n.y=-400;
+    const g=ctx.createRadialGradient(n.x+px,n.y+py,0,n.x+px,n.y+py,n.r);
+    g.addColorStop(0,`hsla(${n.hue},100%,50%,${n.alpha})`);
+    g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.arc(n.x+px,n.y+py,n.r,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // stars
+  for(let s of stars){
+    s.y+=s.speed;
+    if(s.y>H+10)s.y=-10;
+    const twinkle=Math.sin(t*0.02+s.x)*0.4+0.6;
+    ctx.fillStyle=`rgba(240,220,255,${s.alpha*twinkle})`;
+    ctx.beginPath();
+    ctx.arc(s.x%W+px*0.5,s.y+py*0.5,s.r,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  t++;
+  requestAnimationFrame(drawBG);
+}
+drawBG();
+
+// ===== PARTICLES =====
+function spawnParticles(n=30){
+  const colors=['var(--magenta)','var(--violet)','var(--cyan)','var(--gold)'];
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=Math.random()*4+1;
+    p.style.cssText=`
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*8+6}s;
+      animation-delay:${Math.random()*8}s;
+      opacity:${Math.random()*0.7+0.3};
+      box-shadow:0 0 ${size*3}px currentColor;
+    `;
+    document.body.appendChild(p);
+  }
+}
+spawnParticles(50);
+
+// ===== CHAR COUNT =====
+const storyInput=document.getElementById('storyInput');
+const charCount=document.getElementById('charCount');
+storyInput.addEventListener('input',()=>{
+  charCount.textContent=storyInput.value.length;
+});
+
+// ===== LOADING MESSAGES =====
+const loadingMsgs=[
+  "Consulting the lore historians... 📚",
+  "Checking if this was a canon event... ⚡",
+  "Calculating delusion levels... 🌡️",
+  "Scanning for main character energy... ✨",
+  "Contacting the group chat... 💬",
+  "Reviewing today's cinematic events... 🎬",
+  "Summoning the council of overthinkers... 🫠",
+  "Analyzing the arc... 📈",
+  "Checking vibes with the universe... 🌌",
+  "Running reality check protocols... 🤨"
+];
+
+// ===== AI ANALYSIS ENGINE =====
+async function analyzeStory(story) {
+    try {
+
+        const response = await fetch(
+            "https://lirenous.app.n8n.cloud/webhook/mvp",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    story: story
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        console.log("N8N RESPONSE:", data);
+
+        return {
+            movieTitle: data.movie_title,
+            mainCharacterScore: data.main_character_score,
+            drama: data.drama_score,
+            comedy: data.comedy_score,
+            adventure: data.adventure_score,
+            growth: data.growth_score,
+
+            verdict:
+                data.main_character_score >= 90
+                    ? "ABSOLUTE CINEMA"
+                    : data.main_character_score >= 75
+                    ? "PEAK DELUSION"
+                    : data.main_character_score >= 50
+                    ? "MAIN CHARACTER ENERGY"
+                    : "SIDE QUEST",
+
+            summary: data.summary,
+
+            reactions: [
+                { emoji: "😭", text: "chat we are witnessing history" },
+                { emoji: "💀", text: "the lore expands again" },
+                { emoji: "🚨", text: "new episode just dropped" },
+                { emoji: "🤨", text: "is this rizz or delusion?" },
+                { emoji: "🫡", text: "absolute cinema." }
+            ]
+        };
+
+    } catch (error) {
+        console.error(error);
+
+        return {
+            movieTitle: "Connection Failed",
+            mainCharacterScore: 0,
+            drama: 0,
+            comedy: 0,
+            adventure: 0,
+            growth: 0,
+            verdict: "SYSTEM ERROR",
+            summary: "Could not reach the Main Character Meter servers 💀",
+            reactions: []
+        };
+    }
+}
+
+// ===== TRANSITION & ANALYZE =====
+document.getElementById('analyzeBtn').addEventListener('click',async()=>{
+  const story=storyInput.value.trim();
+  if(!story){
+    storyInput.style.borderColor='var(--hot-pink)';
+    storyInput.focus();
+    setTimeout(()=>storyInput.style.borderColor='',1500);
+    return;
+  }
+
+  // Loading cycle
+  const loadDiv=document.getElementById('loadingMsg');
+  loadDiv.style.opacity='1';
+  let msgI=0;
+  const msgCycle=setInterval(()=>{
+    loadDiv.textContent=loadingMsgs[msgI%loadingMsgs.length];
+    msgI++;
+  },800);
+
+  // Start analysis
+  const resultPromise=analyzeStory(story);
+
+  // Wait a bit for dramatic effect, then transition
+  await new Promise(r=>setTimeout(r,3200));
+
+  const result=await resultPromise;
+  console.log("RESULT:", result); 
+  clearInterval(msgCycle);
+  loadDiv.style.opacity='0';
+
+  // PORTAL TRANSITION
+  const overlay=document.getElementById('transitionOverlay');
+  console.log("PAGE 2 OPENING");
+  overlay.classList.add('active');
+  await new Promise(r=>setTimeout(r,800));
+
+  // Switch pages
+  document.getElementById('page1').style.display='none';
+  document.getElementById('page2').style.display='flex';
+  overlay.style.transition='opacity 0.6s';
+  overlay.style.opacity='0';
+  setTimeout(()=>{overlay.classList.remove('active');overlay.style.opacity='';overlay.style.transition='';},700);
+
+  // Fill results
+  console.log("ABOUT TO FILL RESULTS");
+
+  fillResults(result);
+});
+
+function fillResults(data){
+  console.log("FILL RESULTS DATA:", data);
+  // Movie title
+  document.getElementById('movieTitle').textContent=data.movieTitle.toUpperCase();
+
+  // Summary
+  document.getElementById('aiSummary').innerHTML=data.summary;
+
+  // Main score animation
+  let current=0;
+  const target=data.mainCharacterScore;
+  const scoreEl=document.getElementById('mainScoreNum');
+  const circle=document.getElementById('circleProgress');
+  const circum=628;
+  const interval=setInterval(()=>{
+    current+=2;
+    if(current>=target){current=target;clearInterval(interval);}
+    scoreEl.textContent=current;
+    const offset=circum-(circum*current/100);
+    circle.style.strokeDashoffset=offset;
+  },30);
+
+  document.getElementById('circleVerdict').textContent=data.verdict;
+
+  // Score cards
+  const scoreMap={drama:data.drama,comedy:data.comedy,adventure:data.adventure,growth:data.growth};
+  const barMap={drama:'dramaBar',comedy:'comedyBar',adventure:'adventureBar',growth:'growthBar'};
+  setTimeout(()=>{
+    for(const[k,v] of Object.entries(scoreMap)){
+      document.getElementById(k+'Score').textContent=v;
+      setTimeout(()=>{
+        document.getElementById(barMap[k]).style.width=(v*10)+'%';
+      },200);
+    }
+  },400);
+
+  // Chat messages
+  const chatContainer=document.getElementById('chatContainer');
+  chatContainer.innerHTML='';
+  const avatarEmojis=['🌚','🫠','💅','👁️','🐉'];
+  data.reactions.forEach((r,i)=>{
+    const msg=document.createElement('div');
+    msg.className='chat-msg';
+    msg.innerHTML=`
+      <div class="chat-avatar">${avatarEmojis[i%avatarEmojis.length]}</div>
+      <div class="chat-bubble">${r.emoji} ${r.text}</div>
+    `;
+    chatContainer.appendChild(msg);
+    setTimeout(()=>msg.classList.add('visible'),300+i*200);
+  });
+
+  // Reveal animations
+  setTimeout(()=>{
+    document.querySelectorAll('#page2 .reveal-item').forEach((el,i)=>{
+      setTimeout(()=>el.classList.add('visible'),i*100);
+    });
+  },200);
+}
+
+// ===== ANOTHER LORE DROP =====
+document.getElementById('anotherBtn').addEventListener('click',()=>{
+  document.getElementById('page2').style.display='none';
+  document.getElementById('page1').style.display='flex';
+  storyInput.value='';
+  charCount.textContent='0';
+  document.getElementById('mainScoreNum').textContent='0';
+  document.getElementById('circleProgress').style.strokeDashoffset='628';
+  document.querySelectorAll('.reveal-item').forEach(el=>el.classList.remove('visible'));
+  document.querySelectorAll('.chat-msg').forEach(el=>el.classList.remove('visible'));
+  ['dramaBar','comedyBar','adventureBar','growthBar'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.width='0%';
+  });
+});
+
+// ===== DOWNLOAD SHARE =====
+document.getElementById('downloadBtn').addEventListener('click',()=>{
+  // Flash effect
+  const btn=document.getElementById('downloadBtn');
+  btn.textContent='✅ SCREENSHOT READY!';
+  setTimeout(()=>btn.textContent='📸 DOWNLOAD & SHARE',2000);
+  // Could use html2canvas here
+  alert('📸 Pro tip: Screenshot your results and post to your stories! You\'re the main character fr.');
+});
+
+</script>
+
+</body>
+</html>
